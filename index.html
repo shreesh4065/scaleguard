@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScaleGuard — High Traffic & Form Safety</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --warn: #ffb347;
+    --danger: #ff4757;
+    --success: #2ed573;
+    --card-glow: 0 0 40px rgba(108,99,255,0.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'DM Mono',monospace;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+
+  /* NAV */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    background:rgba(10,10,15,0.85);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 3rem;height:64px;
+  }
+  .nav-logo{
+    font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    letter-spacing:-0.02em;
+  }
+  .nav-links{display:flex;gap:2rem;}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;font-size:0.8rem;
+    letter-spacing:0.05em;text-transform:uppercase;
+    transition:color 0.2s;
+  }
+  .nav-links a:hover{color:var(--text);}
+
+  /* HERO */
+  .hero{
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:6rem 2rem 4rem;
+    position:relative;overflow:hidden;
+  }
+  .hero-grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(108,99,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(108,99,255,0.05) 1px, transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 50%, black, transparent);
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:0.5rem;
+    background:rgba(108,99,255,0.12);border:1px solid rgba(108,99,255,0.3);
+    border-radius:100px;padding:0.4rem 1rem;
+    font-size:0.72rem;color:var(--accent);letter-spacing:0.08em;
+    text-transform:uppercase;margin-bottom:2rem;
+    animation:fadeUp 0.6s ease both;
+  }
+  .hero-title{
+    font-family:'Syne',sans-serif;font-weight:800;
+    font-size:clamp(2.5rem,7vw,5.5rem);
+    line-height:1.05;letter-spacing:-0.03em;
+    margin-bottom:1.5rem;
+    animation:fadeUp 0.7s 0.1s ease both;
+  }
+  .hero-title em{
+    font-family:'Instrument Serif',serif;font-style:italic;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hero-sub{
+    font-size:1rem;color:var(--muted);max-width:560px;
+    line-height:1.7;margin-bottom:3rem;
+    animation:fadeUp 0.7s 0.2s ease both;
+  }
+  .hero-btns{
+    display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;
+    animation:fadeUp 0.7s 0.3s ease both;
+  }
+  .btn{
+    padding:0.8rem 2rem;border-radius:8px;font-family:'DM Mono',monospace;
+    font-size:0.85rem;font-weight:500;cursor:pointer;
+    text-decoration:none;display:inline-flex;align-items:center;gap:0.5rem;
+    transition:all 0.2s;border:none;
+  }
+  .btn-primary{
+    background:var(--accent);color:#fff;
+    box-shadow:0 0 30px rgba(108,99,255,0.4);
+  }
+  .btn-primary:hover{background:#7c74ff;transform:translateY(-2px);box-shadow:0 0 40px rgba(108,99,255,0.6);}
+  .btn-ghost{
+    background:transparent;color:var(--text);
+    border:1px solid var(--border);
+  }
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);}
+
+  /* STATS BAR */
+  .stats-bar{
+    display:flex;gap:0;border:1px solid var(--border);
+    border-radius:12px;overflow:hidden;margin:5rem auto 0;
+    max-width:900px;width:100%;
+    animation:fadeUp 0.7s 0.4s ease both;
+  }
+  .stat-item{
+    flex:1;padding:1.5rem;text-align:center;
+    border-right:1px solid var(--border);
+    background:var(--surface);
+  }
+  .stat-item:last-child{border-right:none;}
+  .stat-num{
+    font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .stat-label{font-size:0.7rem;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase;margin-top:0.3rem;}
+
+  /* SECTION */
+  section{padding:6rem 2rem;}
+  .container{max-width:1100px;margin:0 auto;}
+  .section-tag{
+    display:inline-block;font-size:0.7rem;letter-spacing:0.1em;
+    text-transform:uppercase;color:var(--accent);
+    background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.2);
+    padding:0.3rem 0.8rem;border-radius:4px;margin-bottom:1rem;
+  }
+  .section-title{
+    font-family:'Syne',sans-serif;font-weight:700;
+    font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-0.02em;
+    margin-bottom:1rem;
+  }
+  .section-desc{color:var(--muted);font-size:0.9rem;line-height:1.8;max-width:600px;margin-bottom:3rem;}
+
+  /* ARCHITECTURE DIAGRAM */
+  .arch-diagram{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;padding:2.5rem;margin-bottom:2rem;
+    box-shadow:var(--card-glow);
+    position:relative;overflow:hidden;
+  }
+  .arch-diagram::before{
+    content:'';position:absolute;top:-100px;right:-100px;
+    width:300px;height:300px;
+    background:radial-gradient(circle,rgba(108,99,255,0.08),transparent 70%);
+    pointer-events:none;
+  }
+
+  .arch-row{display:flex;gap:1rem;align-items:stretch;margin-bottom:1rem;justify-content:center;flex-wrap:wrap;}
+  .arch-node{
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:10px;padding:1rem 1.2rem;
+    font-size:0.75rem;text-align:center;min-width:120px;
+    position:relative;transition:all 0.3s;cursor:pointer;
+  }
+  .arch-node:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 30px rgba(108,99,255,0.2);}
+  .arch-node .node-icon{font-size:1.4rem;margin-bottom:0.4rem;}
+  .arch-node .node-label{font-weight:500;color:var(--text);}
+  .arch-node .node-sub{color:var(--muted);font-size:0.65rem;margin-top:0.2rem;}
+  .arch-node.active{border-color:var(--accent3);background:rgba(67,233,123,0.05);}
+  .arch-node.warn{border-color:var(--warn);background:rgba(255,179,71,0.05);}
+
+  .arch-arrow{
+    display:flex;align-items:center;color:var(--muted);font-size:1.2rem;
+    padding:0 0.3rem;
+  }
+  .arch-arrow.down{
+    justify-content:center;font-size:1.2rem;color:var(--muted);
+    margin:0.2rem 0;
+  }
+
+  /* LIVE TRAFFIC SIMULATOR */
+  .simulator{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;overflow:hidden;box-shadow:var(--card-glow);
+  }
+  .sim-header{
+    background:var(--surface2);padding:1.2rem 1.5rem;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+  }
+  .sim-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;}
+  .sim-controls{display:flex;gap:0.8rem;align-items:center;flex-wrap:wrap;}
+  .sim-btn{
+    padding:0.5rem 1rem;border-radius:6px;font-family:'DM Mono',monospace;
+    font-size:0.75rem;cursor:pointer;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);transition:all 0.2s;
+  }
+  .sim-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .sim-btn.running{background:rgba(255,71,87,0.1);border-color:var(--danger);color:var(--danger);}
+  .sim-btn.green{background:rgba(46,213,115,0.1);border-color:var(--success);color:var(--success);}
+
+  .sim-body{padding:1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+  @media(max-width:700px){.sim-body{grid-template-columns:1fr;}}
+
+  .metric-card{
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:10px;padding:1.2rem;
+  }
+  .metric-label{font-size:0.7rem;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:0.5rem;}
+  .metric-val{font-family:'Syne',sans-serif;font-weight:700;font-size:1.8rem;}
+  .metric-val.good{color:var(--success);}
+  .metric-val.warn{color:var(--warn);}
+  .metric-val.bad{color:var(--danger);}
+
+  .progress-bar-wrap{background:var(--bg);border-radius:100px;height:8px;overflow:hidden;margin-top:0.6rem;}
+  .progress-bar{height:100%;border-radius:100px;transition:width 0.5s ease,background 0.5s ease;}
+
+  .server-grid{
+    grid-column:1/-1;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:0.6rem;
+  }
+  .server-node{
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:8px;padding:0.7rem 0.5rem;text-align:center;
+    font-size:0.65rem;transition:all 0.3s;
+  }
+  .server-node .s-icon{font-size:1.2rem;margin-bottom:0.2rem;}
+  .server-node.idle{border-color:var(--border);opacity:0.5;}
+  .server-node.load-low{border-color:var(--success);background:rgba(46,213,115,0.06);}
+  .server-node.load-mid{border-color:var(--warn);background:rgba(255,179,71,0.06);}
+  .server-node.load-high{border-color:var(--danger);background:rgba(255,71,87,0.08);animation:pulse 1s infinite;}
+
+  .request-log{
+    grid-column:1/-1;
+    background:var(--bg);border:1px solid var(--border);
+    border-radius:8px;height:140px;overflow-y:auto;
+    padding:0.8rem;font-size:0.7rem;
+    scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+  }
+  .log-entry{
+    padding:0.25rem 0;border-bottom:1px solid rgba(42,42,61,0.4);
+    display:flex;gap:0.8rem;align-items:center;
+  }
+  .log-time{color:var(--muted);min-width:60px;}
+  .log-msg{color:var(--text);}
+  .log-entry.success .log-msg{color:var(--success);}
+  .log-entry.warn .log-msg{color:var(--warn);}
+  .log-entry.error .log-msg{color:var(--danger);}
+  .log-entry.info .log-msg{color:var(--accent);}
+
+  /* TECHNIQUES CARDS */
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;}
+  .tech-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:14px;padding:1.8rem;transition:all 0.3s;
+    position:relative;overflow:hidden;
+  }
+  .tech-card::after{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transform:scaleX(0);transform-origin:left;transition:transform 0.3s;
+  }
+  .tech-card:hover{transform:translateY(-4px);border-color:rgba(108,99,255,0.4);box-shadow:0 20px 40px rgba(0,0,0,0.3);}
+  .tech-card:hover::after{transform:scaleX(1);}
+  .card-icon{font-size:2rem;margin-bottom:1rem;}
+  .card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:0.6rem;}
+  .card-desc{font-size:0.8rem;color:var(--muted);line-height:1.7;}
+  .card-tag{
+    display:inline-block;margin-top:0.8rem;font-size:0.65rem;
+    padding:0.2rem 0.6rem;border-radius:4px;
+    background:rgba(108,99,255,0.1);color:var(--accent);
+    border:1px solid rgba(108,99,255,0.2);
+  }
+
+  /* PROBLEM 2 - FORM SECTION */
+  #problem2{background:linear-gradient(180deg,var(--bg) 0%,var(--surface) 30%,var(--bg) 100%);}
+  .form-demo-wrap{
+    display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;
+  }
+  @media(max-width:800px){.form-demo-wrap{grid-template-columns:1fr;}}
+
+  .form-panel{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;overflow:hidden;box-shadow:var(--card-glow);
+  }
+  .form-panel-header{
+    background:var(--surface2);padding:1rem 1.5rem;
+    border-bottom:1px solid var(--border);
+    font-family:'Syne',sans-serif;font-weight:600;font-size:0.9rem;
+    display:flex;align-items:center;gap:0.6rem;
+  }
+  .form-panel-body{padding:1.5rem;}
+
+  .form-group{margin-bottom:1.2rem;}
+  label{display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;letter-spacing:0.03em;}
+  input,textarea,select{
+    width:100%;background:var(--bg);border:1px solid var(--border);
+    border-radius:8px;padding:0.7rem 1rem;color:var(--text);
+    font-family:'DM Mono',monospace;font-size:0.85rem;
+    transition:border-color 0.2s;outline:none;
+  }
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+  textarea{resize:vertical;min-height:80px;}
+
+  .submit-btn{
+    width:100%;padding:0.9rem;border-radius:8px;
+    background:var(--accent);color:#fff;border:none;
+    font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;
+    cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;
+  }
+  .submit-btn:hover:not(:disabled){background:#7c74ff;transform:translateY(-2px);}
+  .submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+  .submit-btn.loading{background:var(--surface2);}
+  .submit-btn.success-state{background:var(--success);}
+
+  .idempotency-token{
+    font-size:0.65rem;color:var(--muted);
+    background:var(--bg);border:1px solid var(--border);
+    border-radius:4px;padding:0.4rem 0.6rem;
+    margin-bottom:1rem;word-break:break-all;
+    font-family:'DM Mono',monospace;
+  }
+
+  .event-feed{
+    background:var(--bg);border:1px solid var(--border);
+    border-radius:10px;height:300px;overflow-y:auto;
+    padding:0.8rem;font-size:0.72rem;
+    scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+  }
+  .event-item{
+    padding:0.4rem 0.6rem;border-radius:6px;margin-bottom:0.4rem;
+    border-left:3px solid transparent;display:flex;gap:0.5rem;
+  }
+  .event-item.submit{border-color:var(--accent);background:rgba(108,99,255,0.05);}
+  .event-item.blocked{border-color:var(--danger);background:rgba(255,71,87,0.05);}
+  .event-item.success{border-color:var(--success);background:rgba(46,213,115,0.05);}
+  .event-item.retry{border-color:var(--warn);background:rgba(255,179,71,0.05);}
+  .event-time{color:var(--muted);min-width:55px;flex-shrink:0;}
+  .event-text{color:var(--text);}
+
+  .protection-badges{display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+  .badge{
+    font-size:0.65rem;padding:0.3rem 0.7rem;border-radius:100px;
+    border:1px solid;display:flex;align-items:center;gap:0.3rem;
+  }
+  .badge.on{border-color:var(--success);color:var(--success);background:rgba(46,213,115,0.08);}
+  .badge.off{border-color:var(--border);color:var(--muted);}
+
+  /* SUBMISSION TABLE */
+  .submissions-table{
+    width:100%;border-collapse:collapse;font-size:0.75rem;margin-top:1rem;
+  }
+  .submissions-table th{
+    text-align:left;color:var(--muted);font-weight:400;
+    padding:0.5rem 0.8rem;border-bottom:1px solid var(--border);
+    letter-spacing:0.04em;text-transform:uppercase;font-size:0.65rem;
+  }
+  .submissions-table td{padding:0.6rem 0.8rem;border-bottom:1px solid rgba(42,42,61,0.4);}
+  .submissions-table tr:last-child td{border-bottom:none;}
+  .status-pill{
+    font-size:0.62rem;padding:0.2rem 0.5rem;border-radius:100px;
+    font-weight:500;
+  }
+  .status-pill.accepted{background:rgba(46,213,115,0.15);color:var(--success);}
+  .status-pill.duplicate{background:rgba(255,71,87,0.15);color:var(--danger);}
+  .status-pill.pending{background:rgba(255,179,71,0.15);color:var(--warn);}
+
+  /* ARCHITECTURE LEGEND */
+  .legend{
+    display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:1rem;font-size:0.72rem;color:var(--muted);
+  }
+  .legend-item{display:flex;align-items:center;gap:0.4rem;}
+  .legend-dot{width:8px;height:8px;border-radius:50%;}
+
+  /* FOOTER */
+  footer{
+    border-top:1px solid var(--border);padding:2rem 3rem;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:1rem;
+  }
+  .footer-text{font-size:0.75rem;color:var(--muted);}
+
+  /* DIVIDER */
+  .divider{
+    border:none;border-top:1px solid var(--border);margin:0;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(20px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:0.5;}
+  }
+  @keyframes spin{
+    to{transform:rotate(360deg);}
+  }
+  .spinner{
+    display:inline-block;width:16px;height:16px;
+    border:2px solid rgba(255,255,255,0.3);
+    border-top-color:#fff;border-radius:50%;
+    animation:spin 0.7s linear infinite;
+    vertical-align:middle;margin-right:0.4rem;
+  }
+
+  /* TOOLTIP */
+  .tooltip{position:relative;}
+  .tooltip .tip{
+    display:none;position:absolute;bottom:120%;left:50%;
+    transform:translateX(-50%);background:#1e1e30;
+    border:1px solid var(--border);border-radius:6px;
+    padding:0.4rem 0.7rem;font-size:0.68rem;color:var(--text);
+    white-space:nowrap;z-index:10;
+  }
+  .tooltip:hover .tip{display:block;}
+
+  /* CHECKLIST */
+  .checklist{list-style:none;margin-top:1.5rem;}
+  .checklist li{
+    display:flex;gap:0.8rem;align-items:flex-start;
+    padding:0.6rem 0;border-bottom:1px solid rgba(42,42,61,0.4);
+    font-size:0.82rem;color:var(--muted);
+  }
+  .checklist li:last-child{border-bottom:none;}
+  .check-icon{flex-shrink:0;width:20px;height:20px;border-radius:50%;
+    background:rgba(46,213,115,0.1);border:1px solid var(--success);
+    display:flex;align-items:center;justify-content:center;font-size:0.65rem;
+    color:var(--success);margin-top:1px;}
+
+  /* TABS */
+  .tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:2rem;width:fit-content;}
+  .tab{
+    padding:0.6rem 1.4rem;font-size:0.78rem;cursor:pointer;
+    background:var(--surface);color:var(--muted);
+    border-right:1px solid var(--border);transition:all 0.2s;
+  }
+  .tab:last-child{border-right:none;}
+  .tab.active{background:var(--accent);color:#fff;}
+  .tab:hover:not(.active){color:var(--text);}
+
+  /* CODE SNIPPET */
+  .code-block{
+    background:var(--bg);border:1px solid var(--border);
+    border-radius:8px;padding:1rem 1.2rem;
+    font-size:0.75rem;line-height:1.7;overflow-x:auto;
+    white-space:pre;
+  }
+  .code-comment{color:var(--muted);}
+  .code-key{color:var(--accent);}
+  .code-str{color:var(--accent3);}
+  .code-num{color:var(--accent2);}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⚡ ScaleGuard</div>
+  <div class="nav-links">
+    <a href="#problem1">Scalability</a>
+    <a href="#problem2">Form Safety</a>
+    <a href="#architecture">Architecture</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge">✦ Full-Stack Solution Demo</div>
+  <h1 class="hero-title">Built to <em>Scale</em>,<br>Designed to be Safe</h1>
+  <p class="hero-sub">A live demonstration of high-traffic handling and duplicate form submission prevention — two critical problems solved with production-grade architecture.</p>
+  <div class="hero-btns">
+    <a href="#problem1" class="btn btn-primary">▶ Traffic Simulator</a>
+    <a href="#problem2" class="btn btn-ghost">⊞ Form Demo</a>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num" id="req-counter">0</div>
+      <div class="stat-label">Requests handled</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="dup-counter">0</div>
+      <div class="stat-label">Duplicates blocked</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="uptime-counter">100%</div>
+      <div class="stat-label">System uptime</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="latency-counter">12ms</div>
+      <div class="stat-label">Avg latency</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PROBLEM 1 -->
+<section id="problem1">
+  <div class="container">
+    <div class="section-tag">Problem 01</div>
+    <h2 class="section-title">Handling High Traffic<br>at Scale</h2>
+    <p class="section-desc">When 1000+ users hit simultaneously, a naive single-server setup collapses. Here's the full architecture — and you can simulate it live.</p>
+
+    <!-- Architecture Diagram -->
+    <div class="arch-diagram" id="architecture">
+      <div style="text-align:center;margin-bottom:1.5rem;">
+        <span class="section-tag">System Architecture</span>
+      </div>
+
+      <!-- Users -->
+      <div class="arch-row">
+        <div class="arch-node tooltip" style="border-color:rgba(108,99,255,0.4);">
+          <div class="node-icon">👥</div>
+          <div class="node-label">1000+ Users</div>
+          <div class="node-sub">HTTP Requests</div>
+          <span class="tip">Concurrent browser clients sending requests</span>
+        </div>
+      </div>
+      <div class="arch-arrow down" style="text-align:center;">↓</div>
+
+      <!-- CDN + Rate Limiter -->
+      <div class="arch-row">
+        <div class="arch-node tooltip warn">
+          <div class="node-icon">🌐</div>
+          <div class="node-label">CDN</div>
+          <div class="node-sub">Cloudflare / Fastly</div>
+          <span class="tip">Cache static assets at edge nodes globally</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node tooltip warn">
+          <div class="node-icon">🛡️</div>
+          <div class="node-label">Rate Limiter</div>
+          <div class="node-sub">100 req/s per IP</div>
+          <span class="tip">Prevents abuse; returns 429 Too Many Requests</span>
+        </div>
+      </div>
+      <div class="arch-arrow down" style="text-align:center;">↓</div>
+
+      <!-- Load Balancer -->
+      <div class="arch-row">
+        <div class="arch-node tooltip" style="border-color:var(--accent);background:rgba(108,99,255,0.06);min-width:200px;">
+          <div class="node-icon">⚖️</div>
+          <div class="node-label">Load Balancer</div>
+          <div class="node-sub">Nginx / AWS ALB</div>
+          <span class="tip">Round-robin or least-connections algorithm distributes traffic</span>
+        </div>
+      </div>
+      <div class="arch-arrow down" style="text-align:center;">↓</div>
+
+      <!-- App Servers -->
+      <div class="arch-row">
+        <div class="arch-node active tooltip">
+          <div class="node-icon">🖥️</div>
+          <div class="node-label">Server 1</div>
+          <div class="node-sub">Node.js / PM2</div>
+          <span class="tip">Auto-scaled instance handling subset of requests</span>
+        </div>
+        <div class="arch-node active tooltip">
+          <div class="node-icon">🖥️</div>
+          <div class="node-label">Server 2</div>
+          <div class="node-sub">Node.js / PM2</div>
+          <span class="tip">Stateless — can be added or removed dynamically</span>
+        </div>
+        <div class="arch-node active tooltip">
+          <div class="node-icon">🖥️</div>
+          <div class="node-label">Server 3</div>
+          <div class="node-sub">Node.js / PM2</div>
+          <span class="tip">Auto-scaled instance handling subset of requests</span>
+        </div>
+        <div class="arch-node tooltip" style="border-style:dashed;opacity:0.5;">
+          <div class="node-icon">➕</div>
+          <div class="node-label">Auto Scale</div>
+          <div class="node-sub">Kubernetes HPA</div>
+          <span class="tip">New instance spawned when CPU > 70%</span>
+        </div>
+      </div>
+      <div class="arch-arrow down" style="text-align:center;">↓</div>
+
+      <!-- Cache + DB -->
+      <div class="arch-row">
+        <div class="arch-node tooltip warn">
+          <div class="node-icon">⚡</div>
+          <div class="node-label">Redis Cache</div>
+          <div class="node-sub">Session + data</div>
+          <span class="tip">Serve 80% of reads from RAM — sub-millisecond latency</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node tooltip">
+          <div class="node-icon">🗄️</div>
+          <div class="node-label">DB Primary</div>
+          <div class="node-sub">PostgreSQL</div>
+          <span class="tip">Handles all writes; connection pooling via PgBouncer</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node tooltip active">
+          <div class="node-icon">📖</div>
+          <div class="node-label">Read Replicas</div>
+          <div class="node-sub">3× replicas</div>
+          <span class="tip">Read queries distributed across replicas — no bottleneck</span>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div> Active / Healthy</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--warn)"></div> Edge Layer</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Core Routing</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--border)"></div> On-demand</div>
+      </div>
+    </div>
+
+    <!-- Live Simulator -->
+    <div class="simulator">
+      <div class="sim-header">
+        <div class="sim-title">🔴 Live Traffic Simulator</div>
+        <div class="sim-controls">
+          <select id="traffic-preset" class="sim-btn" style="cursor:pointer;">
+            <option value="low">100 users — Low traffic</option>
+            <option value="medium" selected>500 users — Medium traffic</option>
+            <option value="high">1000 users — High traffic</option>
+            <option value="spike">2000 users — Traffic spike</option>
+          </select>
+          <button class="sim-btn" id="start-sim">▶ Start Simulation</button>
+          <button class="sim-btn" id="reset-sim">↺ Reset</button>
+        </div>
+      </div>
+      <div class="sim-body">
+
+        <div class="metric-card">
+          <div class="metric-label">Requests / sec</div>
+          <div class="metric-val good" id="rps-val">0</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="rps-bar" style="width:0%;background:var(--success);"></div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Server CPU Load</div>
+          <div class="metric-val good" id="cpu-val">0%</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="cpu-bar" style="width:0%;background:var(--success);"></div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Cache Hit Rate</div>
+          <div class="metric-val" id="cache-val" style="color:var(--accent)">—</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="cache-bar" style="width:0%;background:var(--accent);"></div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Active Servers</div>
+          <div class="metric-val" id="servers-val" style="color:var(--text)">3</div>
+          <div style="font-size:0.65rem;color:var(--muted);margin-top:0.3rem;">Auto-scales up to 10</div>
+        </div>
+
+        <div class="server-grid" id="server-grid">
+          <!-- filled by JS -->
+        </div>
+
+        <div class="metric-card" style="grid-column:1/-1;">
+          <div class="metric-label">Request Log</div>
+          <div class="request-log" id="request-log"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Technique Cards -->
+    <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;margin:3rem 0 1.5rem;letter-spacing:-0.01em;">Techniques Used</h3>
+    <div class="cards-grid">
+      <div class="tech-card">
+        <div class="card-icon">⚖️</div>
+        <div class="card-title">Load Balancing</div>
+        <div class="card-desc">Nginx or AWS ALB distributes incoming requests using round-robin or least-connections. Sticky sessions for stateful apps.</div>
+        <span class="card-tag">Nginx / AWS ALB</span>
+      </div>
+      <div class="tech-card">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">Caching Layer</div>
+        <div class="card-desc">Redis caches session data and frequent DB queries. Reduces database hits by 80%+. TTL-based invalidation keeps data fresh.</div>
+        <span class="card-tag">Redis / Memcached</span>
+      </div>
+      <div class="tech-card">
+        <div class="card-icon">📈</div>
+        <div class="card-title">Auto Scaling</div>
+        <div class="card-desc">Kubernetes HPA monitors CPU/memory. Spawns new pods when load exceeds threshold. Scales down on idle to save cost.</div>
+        <span class="card-tag">Kubernetes HPA</span>
+      </div>
+      <div class="tech-card">
+        <div class="card-icon">🛡️</div>
+        <div class="card-title">Rate Limiting</div>
+        <div class="card-desc">Token bucket or sliding window algorithm. Per-IP limits prevent single users from monopolizing resources. Returns HTTP 429.</div>
+        <span class="card-tag">Redis + Middleware</span>
+      </div>
+      <div class="tech-card">
+        <div class="card-icon">🔄</div>
+        <div class="card-title">Message Queues</div>
+        <div class="card-desc">Heavy tasks pushed to RabbitMQ or Kafka. Workers consume independently, preventing API timeouts and server overload.</div>
+        <span class="card-tag">RabbitMQ / Kafka</span>
+      </div>
+      <div class="tech-card">
+        <div class="card-icon">🗄️</div>
+        <div class="card-title">DB Read Replicas</div>
+        <div class="card-desc">Writes go to primary. Read queries are distributed across 3+ replicas. PgBouncer handles connection pooling efficiently.</div>
+        <span class="card-tag">PostgreSQL + PgBouncer</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PROBLEM 2 -->
+<section id="problem2">
+  <div class="container">
+    <div class="section-tag">Problem 02</div>
+    <h2 class="section-title">Preventing Duplicate<br>Form Submissions</h2>
+    <p class="section-desc">Double-clicks, network retries, and back-button resubmissions can corrupt your data. Try submitting the form — watch every layer of protection activate.</p>
+
+    <div class="form-demo-wrap">
+
+      <!-- THE FORM -->
+      <div>
+        <div class="form-panel">
+          <div class="form-panel-header">
+            📋 Order Submission Form
+            <span style="margin-left:auto;font-size:0.65rem;color:var(--success);">✓ All protections active</span>
+          </div>
+          <div class="form-panel-body">
+
+            <div class="protection-badges">
+              <div class="badge on" id="badge-token">✓ Idempotency Token</div>
+              <div class="badge on" id="badge-debounce">✓ Debounce</div>
+              <div class="badge on" id="badge-disable">✓ Button Lock</div>
+              <div class="badge on" id="badge-db">✓ DB Constraint</div>
+            </div>
+
+            <div style="font-size:0.68rem;color:var(--muted);margin-bottom:0.4rem;">Idempotency Token (auto-generated per session):</div>
+            <div class="idempotency-token" id="token-display">Generating...</div>
+
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="f-name" placeholder="e.g. Ravi Kumar" value="Ravi Kumar">
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="f-email" placeholder="email@example.com" value="ravi@example.com">
+            </div>
+            <div class="form-group">
+              <label>Product</label>
+              <select id="f-product">
+                <option>Premium Plan — ₹999/mo</option>
+                <option>Basic Plan — ₹499/mo</option>
+                <option>Enterprise — ₹2499/mo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Notes</label>
+              <textarea id="f-notes" placeholder="Any special requirements..."></textarea>
+            </div>
+
+            <button class="submit-btn" id="submit-btn" onclick="handleSubmit()">
+              Submit Order
+            </button>
+
+            <div style="margin-top:0.8rem;text-align:center;">
+              <button onclick="resetForm()" style="background:transparent;border:none;color:var(--muted);font-size:0.72rem;cursor:pointer;text-decoration:underline;">
+                Reset form (get new token)
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- MULTI-CLICK TEST -->
+        <div style="margin-top:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+          <div style="font-size:0.8rem;color:var(--text);font-weight:500;margin-bottom:0.8rem;">🧪 Stress-test the duplicate protection:</div>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <button class="sim-btn" onclick="rapidClickTest()">⚡ Rapid-click (5×)</button>
+            <button class="sim-btn" onclick="networkRetryTest()">🔄 Simulate network retry</button>
+            <button class="sim-btn green" onclick="resetForm()">↺ New session</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENT FEED + TABLE -->
+      <div>
+        <div class="form-panel">
+          <div class="form-panel-header">📡 Real-time Event Feed</div>
+          <div class="form-panel-body">
+            <div class="event-feed" id="event-feed">
+              <div style="color:var(--muted);font-size:0.75rem;text-align:center;padding:2rem 0;">Waiting for form submission...</div>
+            </div>
+
+            <div style="margin-top:1.5rem;">
+              <div style="font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:600;margin-bottom:0.8rem;">Submissions Database</div>
+              <div style="overflow-x:auto;">
+                <table class="submissions-table">
+                  <thead>
+                    <tr>
+                      <th>Token (short)</th>
+                      <th>Name</th>
+                      <th>Status</th>
+                      <th>Attempts</th>
+                    </tr>
+                  </thead>
+                  <tbody id="submissions-tbody">
+                    <tr>
+                      <td colspan="4" style="color:var(--muted);text-align:center;padding:1rem;">No submissions yet</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- How it works checklist -->
+        <div style="margin-top:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+          <div style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:600;margin-bottom:0.5rem;">How Each Layer Works</div>
+          <ul class="checklist">
+            <li>
+              <div class="check-icon">1</div>
+              <span><strong style="color:var(--text);">Frontend debounce & button lock</strong> — Button disables immediately on click. Prevents double-click in &lt;300ms window.</span>
+            </li>
+            <li>
+              <div class="check-icon">2</div>
+              <span><strong style="color:var(--text);">Idempotency token</strong> — UUID generated per form load, sent with request. Same token = same request.</span>
+            </li>
+            <li>
+              <div class="check-icon">3</div>
+              <span><strong style="color:var(--text);">Server-side token check</strong> — Backend stores token in Redis with TTL. Duplicate token returns cached response, not a new record.</span>
+            </li>
+            <li>
+              <div class="check-icon">4</div>
+              <span><strong style="color:var(--text);">Database UNIQUE constraint</strong> — Final safety net. If server cache misses, DB unique index rejects duplicates at the SQL level.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Code Snippets -->
+    <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin:3rem 0 1.2rem;">Implementation Code</h3>
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('tab-frontend',this)">Frontend</div>
+      <div class="tab" onclick="showTab('tab-backend',this)">Backend</div>
+      <div class="tab" onclick="showTab('tab-db',this)">Database</div>
+    </div>
+
+    <div id="tab-frontend" class="code-block"><span class="code-comment">// 1. Generate idempotency token on form load</span>
+<span class="code-key">const</span> token = <span class="code-str">crypto.randomUUID()</span>;
+sessionStorage.setItem(<span class="code-str">'form_token'</span>, token);
+
+<span class="code-comment">// 2. Debounce + disable button on submit</span>
+<span class="code-key">let</span> isSubmitting = <span class="code-num">false</span>;
+
+<span class="code-key">async function</span> handleSubmit(e) {
+  <span class="code-key">if</span> (isSubmitting) <span class="code-key">return</span>; <span class="code-comment">// block duplicate</span>
+  isSubmitting = <span class="code-num">true</span>;
+  btn.disabled = <span class="code-num">true</span>;
+  btn.textContent = <span class="code-str">'Submitting...'</span>;
+
+  <span class="code-key">const</span> res = <span class="code-key">await</span> fetch(<span class="code-str">'/api/submit'</span>, {
+    method: <span class="code-str">'POST'</span>,
+    headers: {
+      <span class="code-str">'Idempotency-Key'</span>: token, <span class="code-comment">// sent in header</span>
+      <span class="code-str">'Content-Type'</span>: <span class="code-str">'application/json'</span>
+    },
+    body: JSON.stringify(formData)
+  });
+  <span class="code-comment">// On success: show confirmation, clear token</span>
+}</div>
+
+    <div id="tab-backend" class="code-block" style="display:none;"><span class="code-comment">// Express.js middleware — idempotency check</span>
+<span class="code-key">async function</span> idempotencyMiddleware(req, res, next) {
+  <span class="code-key">const</span> key = req.headers[<span class="code-str">'idempotency-key'</span>];
+  <span class="code-key">if</span> (!key) <span class="code-key">return</span> res.status(<span class="code-num">400</span>).json({ error: <span class="code-str">'Token required'</span> });
+
+  <span class="code-comment">// Check Redis for existing response</span>
+  <span class="code-key">const</span> cached = <span class="code-key">await</span> redis.get(<span class="code-str">`idem:${key}`</span>);
+  <span class="code-key">if</span> (cached) {
+    <span class="code-key">return</span> res.status(<span class="code-num">200</span>).json(JSON.parse(cached)); <span class="code-comment">// replay</span>
+  }
+
+  <span class="code-comment">// Proceed, then cache result for 24h</span>
+  res.on(<span class="code-str">'finish'</span>, () => {
+    redis.setEx(<span class="code-str">`idem:${key}`</span>, <span class="code-num">86400</span>, JSON.stringify(res.locals.result));
+  });
+  next();
+}
+
+<span class="code-comment">// Rate limiter (express-rate-limit)</span>
+<span class="code-key">const</span> limiter = rateLimit({
+  windowMs: <span class="code-num">60_000</span>, max: <span class="code-num">10</span>, <span class="code-comment">// 10 submissions/min</span>
+  message: { error: <span class="code-str">'Too many submissions'</span> }
+});</div>
+
+    <div id="tab-db" class="code-block" style="display:none;"><span class="code-comment">-- PostgreSQL: unique constraint as final safeguard</span>
+<span class="code-key">CREATE TABLE</span> orders (
+  id          UUID <span class="code-key">DEFAULT</span> gen_random_uuid() <span class="code-key">PRIMARY KEY</span>,
+  idem_key    VARCHAR(<span class="code-num">64</span>) <span class="code-key">UNIQUE NOT NULL</span>, <span class="code-comment">-- DB-level dedup</span>
+  user_email  VARCHAR(<span class="code-num">255</span>),
+  product     VARCHAR(<span class="code-num">255</span>),
+  status      VARCHAR(<span class="code-num">20</span>) <span class="code-key">DEFAULT</span> <span class="code-str">'pending'</span>,
+  created_at  TIMESTAMPTZ <span class="code-key">DEFAULT NOW</span>()
+);
+
+<span class="code-comment">-- Index for fast duplicate lookup</span>
+<span class="code-key">CREATE UNIQUE INDEX</span> idx_orders_idem_key <span class="code-key">ON</span> orders(idem_key);
+
+<span class="code-comment">-- Insert with conflict handling (upsert pattern)</span>
+<span class="code-key">INSERT INTO</span> orders (idem_key, user_email, product)
+<span class="code-key">VALUES</span> ($<span class="code-num">1</span>, $<span class="code-num">2</span>, $<span class="code-num">3</span>)
+<span class="code-key">ON CONFLICT</span> (idem_key) <span class="code-key">DO NOTHING</span>
+<span class="code-key">RETURNING</span> *;</div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="nav-logo">⚡ ScaleGuard</div>
+  <div class="footer-text">..............</div>
+  <div class="footer-text" style="color:var(--accent);">Designed by Shreesh Bhardwaj </div>
+</footer>
+
+<script>
+// ============================
+// GLOBAL COUNTERS
+// ============================
+let totalRequests = 0;
+let totalDups = 0;
+
+function updateCounters(reqs, dups) {
+  totalRequests += reqs;
+  totalDups += dups;
+  document.getElementById('req-counter').textContent = totalRequests.toLocaleString();
+  document.getElementById('dup-counter').textContent = totalDups.toLocaleString();
+}
+
+// ============================
+// TRAFFIC SIMULATOR
+// ============================
+let simInterval = null;
+let simRunning = false;
+let tick = 0;
+
+const serverStates = Array(8).fill('idle');
+
+function buildServerGrid() {
+  const grid = document.getElementById('server-grid');
+  grid.innerHTML = '';
+  serverStates.forEach((state, i) => {
+    const div = document.createElement('div');
+    div.className = `server-node ${state}`;
+    div.id = `srv-${i}`;
+    div.innerHTML = `<div class="s-icon">🖥️</div><div>SRV-${i+1}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+function updateServerGrid(activeCount, loads) {
+  for (let i = 0; i < 8; i++) {
+    const el = document.getElementById(`srv-${i}`);
+    if (!el) continue;
+    if (i >= activeCount) {
+      el.className = 'server-node idle';
+    } else {
+      const load = loads[i] || 0;
+      if (load < 40) el.className = 'server-node load-low';
+      else if (load < 75) el.className = 'server-node load-mid';
+      else el.className = 'server-node load-high';
+    }
+  }
+}
+
+function addLog(msg, type='info') {
+  const log = document.getElementById('request-log');
+  const now = new Date();
+  const time = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${type}`;
+  entry.innerHTML = `<span class="log-time">${time}</span><span class="log-msg">${msg}</span>`;
+  log.insertBefore(entry, log.firstChild);
+  if (log.children.length > 50) log.removeChild(log.lastChild);
+}
+
+const presets = {
+  low: { users:100, rpsTarget:80, cpuBase:25, servers:2 },
+  medium: { users:500, rpsTarget:320, cpuBase:55, servers:4 },
+  high: { users:1000, rpsTarget:620, cpuBase:72, servers:6 },
+  spike: { users:2000, rpsTarget:1100, cpuBase:88, servers:8 }
+};
+
+const logMessages = {
+  success: [
+    'GET /products → 200 OK [cache HIT]',
+    'POST /submit → 201 Created [12ms]',
+    'GET /dashboard → 200 OK [cache HIT]',
+    'GET /api/user/42 → 200 OK [18ms]',
+    'POST /checkout → 200 OK [queued]',
+  ],
+  warn: [
+    'Rate limit threshold approaching (80%)',
+    'DB connection pool: 85/100 used',
+    'Slow query detected: 340ms — cached',
+    'Cache miss — fetching from DB replica',
+  ],
+  error: [
+    'Duplicate request blocked [429]',
+    'Rate limit exceeded — IP throttled',
+  ],
+  info: [
+    'Auto-scaled: new server instance started',
+    'Load balancer: rebalancing connections',
+    'Redis cache: warmed up, hit rate 84%',
+    'Health check passed — all nodes up',
+  ]
+};
+
+function startSimulation() {
+  if (simRunning) return;
+  simRunning = true;
+  tick = 0;
+  const preset = presets[document.getElementById('traffic-preset').value];
+  const btn = document.getElementById('start-sim');
+  btn.textContent = '⏹ Running...';
+  btn.classList.add('running');
+
+  buildServerGrid();
+  addLog('Simulation started — distributing load...', 'info');
+
+  simInterval = setInterval(() => {
+    tick++;
+    const progress = Math.min(tick / 20, 1);
+    const rps = Math.floor(preset.rpsTarget * progress + Math.random() * 30 - 15);
+    const cpu = Math.min(95, preset.cpuBase * progress + Math.random() * 10 - 5);
+    const cacheHit = 75 + Math.random() * 15;
+    const activeServers = Math.ceil(preset.servers * progress);
+
+    // Update metrics
+    const rpsEl = document.getElementById('rps-val');
+    const cpuEl = document.getElementById('cpu-val');
+    const cacheEl = document.getElementById('cache-val');
+    const srvEl = document.getElementById('servers-val');
+
+    rpsEl.textContent = rps;
+    cpuEl.textContent = cpu.toFixed(0) + '%';
+    cacheEl.textContent = cacheHit.toFixed(0) + '%';
+    srvEl.textContent = activeServers;
+
+    rpsEl.className = 'metric-val ' + (rps < 400 ? 'good' : rps < 800 ? 'warn' : 'bad');
+    cpuEl.className = 'metric-val ' + (cpu < 50 ? 'good' : cpu < 80 ? 'warn' : 'bad');
+
+    document.getElementById('rps-bar').style.width = Math.min(100, rps/12) + '%';
+    document.getElementById('rps-bar').style.background = rps > 800 ? 'var(--danger)' : rps > 400 ? 'var(--warn)' : 'var(--success)';
+    document.getElementById('cpu-bar').style.width = cpu + '%';
+    document.getElementById('cpu-bar').style.background = cpu > 80 ? 'var(--danger)' : cpu > 50 ? 'var(--warn)' : 'var(--success)';
+    document.getElementById('cache-bar').style.width = cacheHit + '%';
+
+    // Server loads
+    const loads = Array(activeServers).fill(0).map(() => cpu * (0.7 + Math.random() * 0.6));
+    updateServerGrid(activeServers, loads);
+
+    // Random log
+    const types = ['success','success','success','warn','info'];
+    if (Math.random() < 0.2) types.push('error');
+    const type = types[Math.floor(Math.random() * types.length)];
+    const msgs = logMessages[type];
+    addLog(msgs[Math.floor(Math.random() * msgs.length)], type);
+
+    // Counters
+    updateCounters(rps, type === 'error' ? 1 : 0);
+    document.getElementById('latency-counter').textContent = Math.floor(8 + cpu * 0.3) + 'ms';
+    document.getElementById('uptime-counter').textContent = cpu > 90 ? '99.1%' : '100%';
+
+    if (tick >= 40) stopSimulation();
+  }, 400);
+}
+
+function stopSimulation() {
+  clearInterval(simInterval);
+  simRunning = false;
+  const btn = document.getElementById('start-sim');
+  btn.textContent = '▶ Start Simulation';
+  btn.classList.remove('running');
+  addLog('Simulation complete. System stable.', 'info');
+}
+
+function resetSimulation() {
+  stopSimulation();
+  tick = 0;
+  ['rps-val','cpu-val','cache-val'].forEach(id => document.getElementById(id).textContent = '0');
+  document.getElementById('servers-val').textContent = '3';
+  document.getElementById('rps-bar').style.width = '0%';
+  document.getElementById('cpu-bar').style.width = '0%';
+  document.getElementById('cache-bar').style.width = '0%';
+  document.getElementById('request-log').innerHTML = '';
+  buildServerGrid();
+}
+
+document.getElementById('start-sim').onclick = startSimulation;
+document.getElementById('reset-sim').onclick = resetSimulation;
+buildServerGrid();
+
+// ============================
+// FORM DUPLICATE PREVENTION
+// ============================
+let currentToken = '';
+let isSubmitting = false;
+let submittedTokens = {};
+let submissions = [];
+
+function generateToken() {
+  return 'tk_' + Math.random().toString(36).substr(2,9) + '_' + Date.now().toString(36);
+}
+
+function resetForm() {
+  currentToken = generateToken();
+  isSubmitting = false;
+  document.getElementById('token-display').textContent = currentToken;
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = false;
+  btn.textContent = 'Submit Order';
+  btn.className = 'submit-btn';
+  addEvent('New session — fresh idempotency token issued', 'submit');
+}
+
+function addEvent(msg, type='submit') {
+  const feed = document.getElementById('event-feed');
+  if (feed.querySelector('div[style]')) feed.innerHTML = '';
+  const now = new Date();
+  const time = now.toLocaleTimeString('en-IN', {hour12:false});
+  const item = document.createElement('div');
+  item.className = `event-item ${type}`;
+  item.innerHTML = `<span class="event-time">${time}</span><span class="event-text">${msg}</span>`;
+  feed.insertBefore(item, feed.firstChild);
+}
+
+function updateSubmissionsTable() {
+  const tbody = document.getElementById('submissions-tbody');
+  if (submissions.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:1rem;">No submissions yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = submissions.slice().reverse().map(s => `
+    <tr>
+      <td style="font-size:0.68rem;">${s.token.substr(0,12)}...</td>
+      <td>${s.name}</td>
+      <td><span class="status-pill ${s.status}">${s.status}</span></td>
+      <td>${s.attempts}</td>
+    </tr>
+  `).join('');
+}
+
+async function handleSubmit() {
+  // LAYER 1: Frontend button lock (immediate)
+  if (isSubmitting) {
+    addEvent('⚠️ [Frontend] Button locked — submission already in progress', 'blocked');
+    updateCounters(0, 1);
+    return;
+  }
+
+  const name = document.getElementById('f-name').value || 'Anonymous';
+  const email = document.getElementById('f-email').value;
+  const token = currentToken;
+
+  // LAYER 2: Idempotency token check (frontend memory)
+  if (submittedTokens[token]) {
+    addEvent(`🔴 [Frontend Token] Duplicate blocked — token already used: ${token.substr(0,14)}...`, 'blocked');
+    updateCounters(1, 1);
+    return;
+  }
+
+  isSubmitting = true;
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Processing...';
+  btn.className = 'submit-btn loading';
+
+  addEvent(`📤 [Layer 1] Submitting with token: ${token.substr(0,14)}...`, 'submit');
+
+  // Simulate network delay
+  await new Promise(r => setTimeout(r, 1200 + Math.random() * 800));
+
+  // LAYER 3: Server-side idempotency simulation
+  addEvent(`🔍 [Layer 2] Server checking Redis for token...`, 'submit');
+  await new Promise(r => setTimeout(r, 300));
+
+  // LAYER 4: DB constraint simulation
+  addEvent(`🗄️ [Layer 3] DB INSERT with UNIQUE constraint on idem_key...`, 'submit');
+  await new Promise(r => setTimeout(r, 200));
+
+  // Mark as submitted
+  submittedTokens[token] = { name, email, time: Date.now() };
+
+  // Add to submissions DB
+  const existing = submissions.find(s => s.token === token);
+  if (!existing) {
+    submissions.push({ token, name, email, status:'accepted', attempts:1 });
+  } else {
+    existing.attempts++;
+    existing.status = 'duplicate';
+  }
+
+  updateSubmissionsTable();
+  updateCounters(1, 0);
+
+  // Success UI
+  btn.textContent = '✓ Order Submitted!';
+  btn.className = 'submit-btn success-state';
+  addEvent(`✅ [Success] Order accepted — ID: ord_${Math.random().toString(36).substr(2,8)}`, 'success');
+  addEvent(`📦 [Layer 4] DB record created, token cached in Redis (TTL: 24h)`, 'success');
+  document.getElementById('latency-counter').textContent = '~450ms';
+}
+
+function rapidClickTest() {
+  addEvent('🧪 Rapid-click test: 5 simultaneous submissions attempted', 'retry');
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => handleSubmit(), i * 50);
+  }
+}
+
+async function networkRetryTest() {
+  addEvent('🔄 Simulating network retry with same token (idempotent)...', 'retry');
+  await new Promise(r => setTimeout(r, 500));
+
+  const token = currentToken;
+  if (submittedTokens[token]) {
+    addEvent(`✅ [Server] Token found in Redis — returning cached response (no DB write)`, 'success');
+    addEvent(`💡 Network retry was safe — idempotency prevented duplicate`, 'success');
+    updateCounters(1, 1);
+  } else {
+    addEvent(`⚠️ Submit form first, then test network retry`, 'retry');
+  }
+}
+
+// Tabs
+function showTab(id, el) {
+  ['tab-frontend','tab-backend','tab-db'].forEach(t => {
+    document.getElementById(t).style.display = t === id ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Init
+resetForm();
+
+// Animated counters in hero
+setInterval(() => {
+  if (!simRunning) {
+    const el = document.getElementById('latency-counter');
+    el.textContent = Math.floor(10 + Math.random()*8) + 'ms';
+  }
+}, 2000);
+</script>
+
+</body>
+</html>
